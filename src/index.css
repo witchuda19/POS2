@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ✅ ฟอนต์พื้นฐาน */
+body {
+  font-family: 'Prompt', sans-serif;
+}
+
+/* ✅ กำหนดพื้นที่พิมพ์ให้ชัดเจน */
+@media print {
+  body {
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+
+  .print-area {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: fit-content;
+    max-width: 100%;
+    padding: 24px;
+    background: white;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.2);
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print\:text-xs {
+    font-size: 10px;
+  }
+}
