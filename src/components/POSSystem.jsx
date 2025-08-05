@@ -10,6 +10,9 @@ import {
 import ModernPaymentTaxSystem from './ModernPaymentTaxSystem';
 import TaxInvoiceForm from './TaxInvoiceForm';
 import TaxInvoicePrintPage from './TaxInvoicePrintPage';
+import ReturnSection from './ReturnPage'; // ปรับ path ให้ตรงตามที่จัดเก็บ
+
+
 
 
 
@@ -35,6 +38,13 @@ const [printedReceiptData, setPrintedReceiptData] = useState(null);
 const [showTaxForm, setShowTaxForm] = useState(false);
 const [taxInvoiceData, setTaxInvoiceData] = useState(null);
 const vatIncluded = taxInvoiceData?.customer?.vatIncluded || false;
+const [currentUser, setCurrentUser] = useState({ username: 'Users01' });
+const [selectedCategory, setSelectedCategory] = useState('ทั้งหมด');
+
+
+
+
+
 
 
 
@@ -51,18 +61,23 @@ const formatCurrency = (amt) =>
   const [currentPage, setCurrentPage] = useState(1);
   const [cartPage, setCartPage] = useState(1);
 
-  const paginatedProducts = products.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
 
   const paginatedCartItems = cartItems.slice(
     (cartPage - 1) * cartItemsPerPage,
     cartPage * cartItemsPerPage
   );
 
-  const filteredProducts = products.filter(p =>
+// ✅ ต้องมาก่อน
+const filteredProducts = products.filter(p =>
+  (selectedCategory === 'ทั้งหมด' || (p.category || '').trim() === selectedCategory.trim()) &&
   p.name.toLowerCase().includes(searchQuery.toLowerCase())
+);
+
+
+// ✅ ใช้ได้แล้ว
+const paginatedProducts = filteredProducts.slice(
+  (currentPage - 1) * itemsPerPage,
+  currentPage * itemsPerPage
 );
 
   const addToCart = (product) => {
@@ -149,27 +164,31 @@ const handleSearchSubmit = (e) => {
         let productsData = data;
         if (!productsData || productsData.length === 0) {
           productsData = [
-            { id: 1, name: 'น้ำมันเครื่อง Mobil Super 4T', price: 180, image: '', barcode: 'AG001', unit: 'ขวด' },
-            { id: 2, name: 'หัวเทียน NGK CR7HSA', price: 90, image: '', barcode: 'AG002', unit: 'หัว' },
-            { id: 3, name: 'กรองอากาศรถไถเล็ก', price: 150, image: '', barcode: 'AG003', unit: 'ชิ้น' },
-            { id: 4, name: 'ใบมีดรถตัดหญ้า', price: 120, image: '', barcode: 'AG004', unit: 'ใบ' },
-            { id: 5, name: 'สายพานเครื่องยนต์', price: 75, image: '', barcode: 'AG005', unit: 'เส้น' },
-            { id: 6, name: 'ลูกปืนล้อ 6203ZZ', price: 55, image: '', barcode: 'AG006', unit: 'ลูก' },
-            { id: 7, name: 'แบตเตอรี่ 12V 9Ah', price: 490, image: '', barcode: 'AG007', unit: 'ลูก' },
-            { id: 8, name: 'จาระบีหล่อลื่น', price: 65, image: '', barcode: 'AG008', unit: 'หลอด' },
-            { id: 9, name: 'กรองน้ำมันเครื่อง', price: 100, image: '', barcode: 'AG009', unit: 'ลูก' },
-            { id: 10, name: 'น้ำมันเกียร์', price: 200, image: '', barcode: 'AG010', unit: 'ลิตร' },
-            { id: 11, name: 'น้ำยาหล่อเย็นหม้อน้ำ', price: 160, image: '', barcode: 'AG011', unit: 'ขวด' },
-            { id: 12, name: 'ปลั๊กหัวเทียน', price: 45, image: '', barcode: 'AG012', unit: 'ชิ้น' }
+            { id: 1, name: 'น้ำมันเครื่อง Mobil Super 4T', category: 'น้ำมัน/จาระบี', price: 180, image: '', barcode: 'AG001', unit: 'ขวด' },
+            { id: 2, name: 'หัวเทียน NGK CR7HSA',  category: 'อะไหล่', price: 90, image: '', barcode: 'AG002', unit: 'หัว' },
+            { id: 3, name: 'กรองอากาศรถไถเล็ก', category: 'อะไหล่', price: 150, image: '', barcode: 'AG003', unit: 'ชิ้น' },
+            { id: 4, name: 'ใบมีดรถตัดหญ้า', category: 'ใบมีด', price: 120, image: '', barcode: 'AG004', unit: 'ใบ' },
+            { id: 5, name: 'สายพานเครื่องยนต์', category: 'สายพาน', price: 75, image: '', barcode: 'AG005', unit: 'เส้น' },
+            { id: 6, name: 'ลูกปืนล้อ 6203ZZ', category: 'อะไหล่', price: 55, image: '', barcode: 'AG006', unit: 'ลูก' },
+            { id: 7, name: 'แบตเตอรี่ 12V 9Ah', category: 'แบตเตอรี่', price: 490, image: '', barcode: 'AG007', unit: 'ลูก' },
+            { id: 8, name: 'จาระบีหล่อลื่น', category: 'น้ำมัน/จาระบี', price: 65, image: '', barcode: 'AG008', unit: 'หลอด' },
+            { id: 9, name: 'กรองน้ำมันเครื่อง', category: 'อะไหล่', price: 100, image: '', barcode: 'AG009', unit: 'ลูก' },
+            { id: 10, name: 'น้ำมันเกียร์', category: 'น้ำมัน/จาระบี', price: 200, image: '', barcode: 'AG010', unit: 'ลิตร' },
+            { id: 11, name: 'น้ำยาหล่อเย็นหม้อน้ำ', category: 'น้ำมัน/จาระบี', price: 160, image: '', barcode: 'AG011', unit: 'ขวด' },
+            { id: 12, name: 'ปลั๊กหัวเทียน', category: 'อะไหล่', price: 45, image: '', barcode: 'AG012', unit: 'ชิ้น' }
           ];
           alert("โหลดสินค้าจากระบบไม่สำเร็จ ใช้สินค้าจำลองแทน");
         }
 
+  
+
         const safeProducts = productsData.map(p => ({
-          ...p,
-          image: p.image || '/images/default.png'
-        }));
-        setProducts(safeProducts);
+  ...p,
+  category: (p.category || '').trim(),
+  image: p.image || '/images/default.png'
+}));
+setProducts(safeProducts);
+
       })
       .catch(err => {
         console.error('โหลดสินค้าล้มเหลว:', err);
@@ -209,23 +228,32 @@ const handleSearchSubmit = (e) => {
 }, [showReceipt, lastReceipt]);
 
 
-const generateReceipt = () => {
+const generateReceipt = ({ payments } = {}) => {
   if (cartItems.length === 0) return;
 
   const total = getTotalAmount();
-
-  // ✅ ตรวจสอบว่ารวม VAT หรือยัง
   const vatIncluded = taxInvoiceData?.customer?.vatIncluded || false;
 
   let tax, grandTotal;
-
   if (vatIncluded) {
     const totalExVat = Math.round(total / 1.07);
     tax = total - totalExVat;
     grandTotal = total;
   } else {
-    tax = Math.round(total * 0.07);
-    grandTotal = total + tax;
+    tax = parseFloat((total * 0.07).toFixed(2));
+    grandTotal = parseFloat((total + tax).toFixed(2));
+
+  }
+
+  let finalPayments = payments;
+
+  // ✅ fallback สำหรับ modal เดิม (เงินสดหรือโอน)
+  if (!finalPayments) {
+    if (paymentMethod === 'cash') {
+      finalPayments = [{ method: 'cash', amount: parseFloat(receivedAmount || 0) }];
+    } else if (paymentMethod === 'transfer') {
+      finalPayments = [{ method: 'transfer', amount: grandTotal }];
+    }
   }
 
   const receiptData = {
@@ -235,46 +263,81 @@ const generateReceipt = () => {
     total,
     tax,
     grandTotal,
-    vatIncluded, // ✅ เพิ่มไว้เผื่อใช้ในหน้า print
-    paymentMethod,
-    received: paymentMethod === 'cash' ? parseFloat(receivedAmount || 0) : null
+    vatIncluded,
+    payments: finalPayments,
+    seller: currentUser.username
   };
 
   setLastReceipt(receiptData);
   setShowReceipt(true);
   setReceivedAmount('');
+  setCashAmount('');
+  setTransferAmount('');
   clearCart();
+
 };
 
 
-  const menuItems = [
-    { id: 'dashboard', name: 'ขายสินค้า', icon: BarChart3 }
-  ];
+ const menuItems = [
+  { id: 'dashboard', name: 'ขายสินค้า', icon: BarChart3 },
+  { id: 'return', name: 'คืนสินค้า', icon: FileText }
+];
+
+
+<nav className="flex-1 p-2">
+  {menuItems.map((item) => {
+    const IconComponent = item.icon;
+    return (
+      <button
+        key={item.id}
+        onClick={() => setActiveSection(item.id)} // ✅ เปลี่ยนตรงนี้
+        className={`w-full flex items-center px-4 py-3 rounded ${
+          activeSection === item.id
+            ? 'bg-blue-600 text-white'
+            : 'text-gray-300 hover:bg-slate-700'
+        }`}
+      >
+        <IconComponent className="mr-3" size={20} />
+        {item.name}
+      </button>
+    );
+  })}
+</nav>
+
+
+
 
 
  return (
     <div className="flex h-screen bg-gray-100">
       <div className="w-64 bg-slate-800 text-white flex flex-col">
         <div className="p-6 bg-slate-700">
-          <h1 className="text-xl font-bold">สมบัติเกษตรยนต์</h1>
-        </div>
+  <h1 className="text-xl font-bold">สมบัติเกษตรยนต์</h1>
+  <p className="text-sm text-gray-300 mt-1">ผู้ใช้งาน: {currentUser.username}</p>
+</div>
+
         <nav className="flex-1 p-2">
           {menuItems.map((item) => {
             const IconComponent = item.icon;
             return (
               <button
-                key={item.id}
-                onClick={() => setActiveSection(item.id)}
-                className={`w-full flex items-center px-4 py-3 rounded ${activeSection === item.id ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-slate-700'}`}
-              >
-                <IconComponent className="mr-3" size={20} />
-                {item.name}
-              </button>
+  key={item.id}
+onClick={() => setActiveSection(item.id)}
+  className={`w-full flex items-center px-4 py-3 rounded ${
+    window.location.pathname === item.path ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-slate-700'
+  }`}
+>
+  <IconComponent className="mr-3" size={20} />
+  {item.name}
+</button>
+
             );
           })}
         </nav>
       </div>
 
+
+    {activeSection === 'dashboard' && (
       <div className="flex-1 p-4 overflow-y-auto">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 h-full">
           <div className="col-span-2">
@@ -288,6 +351,19 @@ const generateReceipt = () => {
                onKeyDown={handleSearchSubmit}
                className="flex-1 px-4 py-2 border border-gray-300 rounded"
               />
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="px-4 py-2 border border-gray-300 rounded">
+                <option value="ทั้งหมด">ทั้งหมด</option>
+                <option value="น้ำมัน/จาระบี">น้ำมัน/จาระบี</option>
+                <option value="อะไหล่">อะไหล่</option>
+                <option value="ใบมีด">ใบมีด</option>
+                <option value="สายพาน">สายพาน</option>
+                <option value="แบตเตอรี่">แบตเตอรี่</option>
+</select>
+
+
 
      <button
         onClick={() => {
@@ -321,6 +397,9 @@ const generateReceipt = () => {
               ))}
             </div>
           </div>
+        
+
+         
 
           {/* ตะกร้า */}
           <div>
@@ -360,14 +439,19 @@ const generateReceipt = () => {
               onClick={() => setShowModernPayment(true)}
               className="w-full py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
              >
-              ✅ เช็คบิล / ชำระเงิน
+              เช็คบิล / ชำระเงิน
               </button>
 
             </div>
           </div>
           </div>
         </div>
-      
+        )}
+
+ {activeSection === 'return' && (
+  <ReturnSection currentUser={currentUser} />
+)}
+
 
      {showReceipt && lastReceipt && (
   <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -378,6 +462,12 @@ const generateReceipt = () => {
       <p className="text-center text-gray-600 text-xs mb-2">207 หมู่ 15 ต.เชียงดาว จ.เชียงใหม่</p>
       <p className="text-center text-gray-500 text-xs">เลขที่: {lastReceipt.id}</p>
       <p className="text-center text-gray-500 text-xs mb-4">{lastReceipt.date}</p>
+      {lastReceipt.seller && (
+  <p className="text-center text-gray-600 text-xs mb-4">
+    ผู้ขาย: {lastReceipt.seller}
+  </p>
+
+)}
 
       <hr className="my-2 border-gray-300" />
       
@@ -400,20 +490,35 @@ const generateReceipt = () => {
         <div className="flex justify-between"><span>รวม:</span><span>฿{lastReceipt.total}</span></div>
         <div className="flex justify-between"><span>ภาษี (7%):</span><span>฿{lastReceipt.tax}</span></div>
         <div className="flex justify-between font-bold border-t pt-1 text-base">
-          <span>ยอดรวมทั้งสิ้น:</span><span>฿{lastReceipt.grandTotal}</span>
-        </div>
+  <span>ยอดรวมทั้งสิ้น:</span><span>฿{lastReceipt.grandTotal.toFixed(2)}</span>
+</div>
 
         {/* ✅ แสดงเงินสด / QR ตามประเภทการชำระเงิน */}
-        {lastReceipt.paymentMethod === 'cash' ? (
-          <>
-            <div className="flex justify-between"><span>รับเงิน:</span><span>฿{lastReceipt.received?.toFixed(2) || '0.00'}</span></div>
-            <div className="flex justify-between text-green-600 font-semibold">
-              <span>เงินทอน:</span>
-              <span>฿{((lastReceipt.received || 0) - lastReceipt.grandTotal).toFixed(2)}</span>
-            </div>
-          </>
-        ) : (
-          <>
+       {lastReceipt.paymentMethod === 'cash' ? (
+  <>
+    <div className="flex justify-between"><span>รับเงิน:</span><span>฿{lastReceipt.received?.toFixed(2) || '0.00'}</span></div>
+    <div className="flex justify-between text-green-600 font-semibold">
+      <span>เงินทอน:</span>
+      <span>฿{((lastReceipt.received || 0) - lastReceipt.grandTotal).toFixed(2)}</span>
+    </div>
+  </>
+) : lastReceipt.paymentMethod === 'mixed' ? (
+  <>
+    <div className="flex justify-between"><span>เงินสด:</span><span>฿{lastReceipt.received.cash.toFixed(2)}</span></div>
+    <div className="flex justify-between"><span>โอนเงิน:</span><span>฿{lastReceipt.received.transfer.toFixed(2)}</span></div>
+    <div className="flex justify-between text-green-600 font-semibold">
+      <span>เงินทอน:</span>
+      <span>
+         ฿{(
+         parseFloat(lastReceipt.received.total.toFixed(2)) -
+         parseFloat(lastReceipt.grandTotal.toFixed(2))
+         ).toFixed(2)}
+      </span>
+
+    </div>
+  </>
+) : (
+  <>
             <div className="flex justify-center my-4">
                <div className="flex justify-center my-4">
               <img 
@@ -507,16 +612,22 @@ const generateReceipt = () => {
 
       <div className="mt-4 space-y-1 border-t pt-3">
         <div className="flex justify-between"><span>รวม:</span><span>฿{getTotalAmount().toFixed(2)}</span></div>
-        <div className="flex justify-between"><span>ภาษี 7%:</span><span>฿{(getTotalAmount() * 0.07).toFixed(2)}</span></div>
+        <div className="flex justify-between"><span>ภาษี (7%):</span><span>฿{lastReceipt.tax.toFixed(2)}</span></div>
         <div className="flex justify-between font-bold text-red-500">
           <span>รวมสุทธิ:</span><span>฿{(getTotalAmount() * 1.07).toFixed(2)}</span>
         </div>
+
         {paymentMethod === 'cash' && receivedAmount && (
-          <div className="flex justify-between text-green-600 font-semibold">
-            <span>เงินทอน:</span>
-            <span>฿{(parseFloat(receivedAmount || 0) - getTotalAmount() * 1.07).toFixed(2)}</span>
-          </div>
-        )}
+  <div className="flex justify-between text-green-600 font-semibold">
+    <span>เงินทอน:</span>
+    <span>
+      ฿{(
+        Math.max(0, Math.round((lastReceipt.received - lastReceipt.grandTotal) * 100) / 100)
+      ).toFixed(2)}
+    </span>
+  </div>
+)}
+
       </div>
 
       <div className="flex gap-2 mt-4">
@@ -572,12 +683,18 @@ const generateReceipt = () => {
     cartItems={cartItems}
     onClose={() => setShowModernPayment(false)}
     onFinish={(receiptData) => {
-      setLastReceipt(receiptData);
+      const finalReceipt = {
+        ...receiptData,
+        seller: currentUser.username  // ✅ เพิ่มชื่อผู้ขาย
+      };
+      console.log('✅ ส่งใบเสร็จ:', finalReceipt);
+      setLastReceipt(finalReceipt); // ✅ ใช้อันเดียวพอ
       setShowReceipt(true);
       clearCart();
     }}
   />
 )}
+
 
 
 {showSuccessPopup && printedReceiptData && (
